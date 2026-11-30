@@ -174,7 +174,9 @@ public final class AutomationService extends Service {
                     lastBypassedAt = SystemClock.elapsedRealtime();
                 trafficNetwork = network;
                 Log.i(TAG, "Traffic network: " + describe(network));
-                schedule(500);
+                // Traffic leaving the Wi-Fi may be leaking past a home network: decide at once.
+                // The safe direction (back onto the Wi-Fi) keeps the short wait and the settle time.
+                schedule(network.equals(ssidNetwork) ? 500 : 0);
             }
             @Override public void onLost(Network network) {
                 if (network.equals(trafficNetwork)) trafficNetwork = null;
