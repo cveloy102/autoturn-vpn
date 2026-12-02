@@ -907,11 +907,10 @@ public final class MainActivity extends Activity {
         notesTitle.setLetterSpacing(-.035f);
         content.addView(notesTitle);
         gap(content, 17);
-        TextView changes = label("В настройках появилась опция «Статусы в острове». Включите её, " +
-                "чтобы видеть подключаемый профиль, паузу перед повтором и возврат в авторежим. " +
-                "На Android 16 эти события поддерживают уведомления в реальном времени.\n\n" +
-                "В шторке теперь одна карточка AutoTurn. Она показывает состояние VPN и режим. " +
-                "Из карточки можно переключить VPN или вернуть автоматическое управление.", 14, MUTED, false);
+        TextView changes = label("Если на домашнем Wi-Fi пропадал интернет, телефон уходил на мобильную сеть, " +
+                "а VPN оставался выключенным, даже в защищённом режиме. Теперь в этом случае AutoTurn " +
+                "сразу включает VPN.\n\n" +
+                "Когда интернет на Wi-Fi вернётся, VPN выключится через 15 секунд стабильной работы.", 14, MUTED, false);
         changes.setLineSpacing(dp(2), 1f);
         ScrollView changesScroll=new ScrollView(this);
         changesScroll.addView(changes);
