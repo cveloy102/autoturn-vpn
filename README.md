@@ -4,7 +4,7 @@
 
 AutoTurn включает ваш VPN, когда вы уходите из дома, и отключает его при возвращении на домашний Wi-Fi. Нужны **Android 12 или новее** и свой профиль VPN.
 
-**[Скачать для Android (APK)](https://github.com/cveloy102/autoturn-vpn/releases/download/v2.1.0/AutoTurn-2.1.0.apk)** · [Инструкция](docs/usage.md) · [Страница приложения](https://cveloy102.github.io/autoturn-vpn/)
+**[Скачать для Android (APK)](https://github.com/cveloy102/autoturn-vpn/releases/download/v2.1.1/AutoTurn-2.1.1.apk)** · [Инструкция](docs/usage.md) · [Страница приложения](https://cveloy102.github.io/autoturn-vpn/)
 
 ## Как начать
 
