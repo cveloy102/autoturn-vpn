@@ -41,6 +41,9 @@
         </activity>
         <activity android:name=".AppRoutingActivity" android:exported="false"
             android:screenOrientation="portrait" />
+        <activity android:name=".VkLoginActivity" android:exported="false"
+            android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
+            android:excludeFromRecents="true" android:enableOnBackInvokedCallback="true" />
         <activity android:name=".QwdttCaptchaActivity" android:exported="false"
             android:screenOrientation="portrait"
             android:excludeFromRecents="true" android:enableOnBackInvokedCallback="true" />

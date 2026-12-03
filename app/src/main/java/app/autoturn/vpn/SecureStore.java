@@ -590,6 +590,7 @@ final class SecureStore {
             // Endpoint caches are encrypted with the same key and are useless without it.
             new File(dir, "endpoint-cache.enc").delete();
             new File(dir, "endpoint-cache-ordinary.enc").delete();
+            new File(dir, "vk-account.enc").delete();
         }
     }
 

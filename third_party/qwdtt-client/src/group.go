@@ -13,6 +13,45 @@ import (
 
 const workersPerGroup = 9
 
+// Режим аккаунта VK: у каждой ссылки свои TURN-креды и своя квота VK —
+// 10 relay на ссылку, квоты разных ссылок независимы (замер 02.12.2026).
+// По умолчанию 8: 2 relay запаса, пока VK не отпустил соединения, брошенные
+// при смене сети.
+const (
+	accountDefaultWorkersPerHash = 8
+	accountMaxWorkersPerHash     = 10
+)
+
+// clampAccountPerHash приводит «потоков на ссылку» к 1..10; 0 и меньше —
+// значение по умолчанию.
+func clampAccountPerHash(n int) int {
+	if n <= 0 {
+		return accountDefaultWorkersPerHash
+	}
+	if n > accountMaxWorkersPerHash {
+		return accountMaxWorkersPerHash
+	}
+	return n
+}
+
+// accountWorkerPlan — сколько потоков запускать в режиме аккаунта и по сколько
+// в группе. Группа = одна ссылка (WorkerGroup берёт хеш по номеру группы),
+// поэтому групп не больше, чем ссылок, и квота ни одной ссылки не превышается.
+func accountWorkerPlan(requested, perHash, hashCount int) (total, groupSize int) {
+	groupSize = clampAccountPerHash(perHash)
+	if hashCount < 1 {
+		hashCount = 1
+	}
+	total = requested
+	if max := groupSize * hashCount; total > max {
+		total = max
+	}
+	if total < 1 {
+		total = 1
+	}
+	return total, groupSize
+}
+
 const allocateGateInterval = 100 * time.Millisecond
 
 // WorkerGroup:
