@@ -708,6 +708,17 @@ public final class AutomationService extends Service {
                     scheduleHealth(2000);
                     return;
                 }
+                // Restarting qWDTT while VK still holds its old relays only adds more held relays.
+                // With nowhere else to go, wait for VK instead (QwdttState bounds the wait).
+                Profile next = nextProfile(store, runningId);
+                if (Profile.QWDTT.equals(runningType) && (next == null || next.id.equals(runningId)) &&
+                        QwdttState.quotaWait(this, runningId)) {
+                    Log.i(TAG, "qWDTT waits for VK relays; not restarting");
+                    StatusStore.set(this, StatusStore.CONNECTING, "qWDTT · VK освобождает старые каналы, ждём");
+                    updateNotification();
+                    scheduleHealth(5000);
+                    return;
+                }
                 Log.i(TAG, "Connection check failed: " + result + "; advancing profile");
                 recover(store);
             }

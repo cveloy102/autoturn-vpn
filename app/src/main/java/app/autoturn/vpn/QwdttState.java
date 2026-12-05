@@ -45,6 +45,14 @@ final class QwdttState {
         }
     }
 
+    /** VK still holds relays of an earlier session (TURN 486); bounded to ten minutes per wait. */
+    static boolean quotaWait(Context context, String profileId) {
+        JSONObject state = read(context);
+        long now = SystemClock.elapsedRealtime();
+        return profileId.equals(state.optString("profileId")) && now < state.optLong("quotaUntil") &&
+                now - state.optLong("quotaSince", now) < QwdttTransport.QUOTA_WAIT_MAX_MS;
+    }
+
     static boolean pending(Context context, String profileId) {
         JSONObject state = read(context);
         long left = state.optLong("captchaUntil") - SystemClock.elapsedRealtime();

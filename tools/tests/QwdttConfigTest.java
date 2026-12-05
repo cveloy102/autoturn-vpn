@@ -37,7 +37,10 @@ public final class QwdttConfigTest {
         reject(BASE.replace("fixture-only", "%00injection"));
         reject(BASE.replace("Router+WDTT", "Router%0DWDTT"));
         reject(BASE.replace("abcdefgh_12345678", "abcdefgh,abcdefgh"));
-        reject(BASE.replace("abcdefgh_12345678", "abcdefgh,ijklmnop,qrstuvwx,yzabcdef,12345678"));
+        StringBuilder ten = new StringBuilder();
+        for (int i = 0; i < 10; i++) ten.append(i == 0 ? "" : ",").append("callhash").append(i);
+        check(QwdttConfig.parse(BASE.replace("abcdefgh_12345678", ten)).hashes.split(",").length == 10);
+        reject(BASE.replace("abcdefgh_12345678", ten + ",callhash10"));
         reject(BASE.replace("abcdefgh_12345678", ""));
         reject(BASE.replace("config?", "evil?"));
         reject(BASE.replace("config?", "config/path?"));
