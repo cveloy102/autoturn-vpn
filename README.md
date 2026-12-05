@@ -4,7 +4,7 @@
 
 AutoTurn включает ваш VPN, когда вы уходите из дома, и отключает его при возвращении на домашний Wi-Fi. Нужны **Android 12 или новее** и свой профиль VPN.
 
-**[Скачать для Android (APK)](https://github.com/cveloy102/autoturn-vpn/releases/download/v2.1.2/AutoTurn-2.1.2.apk)** · [Инструкция](docs/usage.md) · [Страница приложения](https://cveloy102.github.io/autoturn-vpn/)
+**[Скачать для Android (APK)](https://github.com/cveloy102/autoturn-vpn/releases/download/v2.1.3/AutoTurn-2.1.3.apk)** · [Инструкция](docs/usage.md) · [Страница приложения](https://cveloy102.github.io/autoturn-vpn/)
 
 ## Как начать
 
@@ -30,6 +30,10 @@ AutoTurn включает ваш VPN, когда вы уходите из дом
 - **Обновляется сам** из GitHub Releases, профили при этом сохраняются.
 
 Тёмная, светлая и системная темы.
+
+## Что нового в 2.1.3
+
+qWDTT переподключается за несколько секунд после обновления или смены сети, а не через несколько минут. В профиле qWDTT может быть до 10 ссылок на звонки. [Подробнее о 2.1.3](docs/RELEASE-2.1.3.md)
 
 ## Что нового в 2.1.2
 

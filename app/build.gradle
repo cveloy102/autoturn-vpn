@@ -8,8 +8,8 @@ android {
         applicationId 'app.autoturn.vpn'
         minSdk 31
         targetSdk 36
-        versionCode 38
-        versionName '2.1.2'
+        versionCode 39
+        versionName '2.1.3'
         testApplicationId 'app.autoturn.vpn.instrumentation'
         testInstrumentationRunner 'android.test.InstrumentationTestRunner'
     }
