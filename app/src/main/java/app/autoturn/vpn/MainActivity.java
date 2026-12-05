@@ -969,10 +969,12 @@ public final class MainActivity extends Activity {
         notesTitle.setLetterSpacing(-.035f);
         content.addView(notesTitle);
         gap(content, 17);
-        TextView changes = label("Если на домашнем Wi-Fi пропадал интернет, телефон уходил на мобильную сеть, " +
-                "а VPN оставался выключенным, даже в защищённом режиме. Теперь в этом случае AutoTurn " +
-                "сразу включает VPN.\n\n" +
-                "Когда интернет на Wi-Fi вернётся, VPN выключится через 15 секунд стабильной работы.", 14, MUTED, false);
+        TextView changes = label("qWDTT снова подключается. VK закрыл анонимный вход в звонки, " +
+                "поэтому теперь нужен ваш аккаунт VK.\n\n" +
+                "Если у вас есть профиль qWDTT, откройте «Настройки» → «Аккаунт VK для qWDTT» " +
+                "и войдите в VK. Пароль вводится на странице VK, AutoTurn хранит только сессию " +
+                "в зашифрованном виде на телефоне.\n\n" +
+                "Если войти забыли, AutoTurn напомнит уведомлением и кнопкой на главном экране.", 14, MUTED, false);
         changes.setLineSpacing(dp(2), 1f);
         ScrollView changesScroll=new ScrollView(this);
         changesScroll.addView(changes);
