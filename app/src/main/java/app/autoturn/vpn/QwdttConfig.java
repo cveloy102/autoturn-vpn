@@ -49,7 +49,8 @@ final class QwdttConfig {
         if (remotePort < 1 || remotePort > 65535) throw invalid("Некорректный порт сервера");
         String hashes = required(query, "hashes");
         String[] items = hashes.split(",", -1);
-        if (items.length > 4) throw invalid("Допускается до четырёх VK-хешей");
+        // VK gives each call link its own relay quota: more links, more streams (qWDTT 1.4.6 allows 10).
+        if (items.length > 10) throw invalid("Допускается до десяти VK-хешей");
         HashSet<String> seen = new HashSet<>();
         for (String hash : items)
             if (!hash.matches("[A-Za-z0-9_-]{8,512}") || !seen.add(hash))

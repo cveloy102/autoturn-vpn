@@ -32,9 +32,13 @@ final class QwdttTransport implements AutoCloseable {
             java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "qwdtt-vk-refresh"));
     private final String session = UUID.randomUUID().toString();
     static final int CAPTCHA_NOTIFICATION = 103;
-    // VK gives 10 relays per account and call; 8 leaves room for relays VK has not yet
-    // released after a network change (qWDTT 1.4.6 default).
-    static final int ACCOUNT_WORKERS_PER_HASH = 8;
+    // VK gives 10 relays per account and call link, and keeps the relays of a killed or
+    // disconnected client for several minutes. With 5 per link a restart (update, network
+    // change) still fits: 5 held + 5 new = 10. With qWDTT 1.4.6's 8, VK answered 486
+    // "Allocation Quota Reached" for about 5 minutes after every restart (phone, 06.12.2026).
+    static final int ACCOUNT_WORKERS_PER_HASH = 5;
+    // While VK reports relay quota, the transport is waiting for VK, not broken.
+    static final long QUOTA_WAIT_MS = 45_000, QUOTA_WAIT_MAX_MS = 600_000;
 
     QwdttTransport(Context context, String attemptId) { this.context = context; this.attemptId = attemptId; }
 
@@ -111,7 +115,7 @@ final class QwdttTransport implements AutoCloseable {
         reader.setDaemon(true);
         reader.start();
         long deadline = SystemClock.elapsedRealtime() + 150_000;
-        long maximum = SystemClock.elapsedRealtime() + 300_000;
+        long started = SystemClock.elapsedRealtime(), maximum = started + 300_000;
         while (!ready) {
             if (!current.getAsBoolean() || closed) throw new InterruptedException("Connection cancelled");
             if (anonDisabled) {
@@ -123,6 +127,9 @@ final class QwdttTransport implements AutoCloseable {
             if (!process.isAlive() || outputEnded) throw new IllegalStateException("qWDTT transport exited");
             synchronized (this) {
                 deadline = Math.min(maximum, Math.max(deadline, state.optLong("captchaUntil") + 15_000));
+                // VK frees relays of an earlier session within minutes: keep waiting for them
+                // instead of restarting, which would leave yet more relays held.
+                deadline = Math.max(deadline, Math.min(started + QUOTA_WAIT_MAX_MS, state.optLong("quotaUntil")));
             }
             if (SystemClock.elapsedRealtime() >= deadline) throw new IllegalStateException("qWDTT start timed out");
             Thread.sleep(100);
@@ -173,6 +180,8 @@ final class QwdttTransport implements AutoCloseable {
                     anonDisabled = true;
                     if (vpnActive) VkAccount.reportProblem(context, new VkAccount.AuthException(VkAccount.LOGIN,
                             "qWDTT · войдите в VK: VK закрыл анонимный вход в звонки"));
+                } else if (line.contains("[TURN] Квота relay")) {
+                    noteRelayQuota();
                 } else if (line.startsWith("CAPTCHA_SOLVE|")) {
                     String[] parts = line.split("\\|", 4);
                     if (parts.length == 4) requestCaptcha(parts[2]);
@@ -205,6 +214,19 @@ final class QwdttTransport implements AutoCloseable {
                         .putExtra(XrayVpnService.EXTRA_ATTEMPT_ID, attemptId));
             } catch (Exception ignored) { /* Guard's next probe also detects the loss. */ }
         }
+    }
+
+    /** VK answered 486 for a relay: mark a quota wait for the start loop and the connection guard. */
+    private synchronized void noteRelayQuota() {
+        if (closed) return;
+        long now = SystemClock.elapsedRealtime(), until = state.optLong("quotaUntil");
+        try {
+            if (until <= now) state.put("quotaSince", now);
+            // Writes are cross-process file writes: refresh at most every few seconds.
+            if (now + QUOTA_WAIT_MS - until < 5_000) return;
+            state.put("quotaUntil", now + QUOTA_WAIT_MS);
+            QwdttState.write(context, state);
+        } catch (Exception ignored) { /* The guard then simply treats the tunnel as failed. */ }
     }
 
     /** Fresh TURN credentials for one call, asked by the client when its set expires. */
