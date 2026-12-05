@@ -344,6 +344,7 @@ public final class MainActivity extends Activity {
         Profile current = store.activeProfile();
         if (page == PAGE_HOME && current != null && Profile.QWDTT.equals(current.type))
             key.append('|').append(QwdttState.pending(this, current.id));
+        if (hasQwdtt()) key.append('|').append(VkAccount.saved(this)).append('|').append(VkAccount.problem(this));
         for (Profile profile : store.profiles)
             key.append('|').append(profile.id).append(':').append(profile.name).append(':').append(profile.type)
                     .append(':').append(profile.lastResort).append(':').append(profile.enabled);
@@ -446,6 +447,7 @@ public final class MainActivity extends Activity {
                         .putExtra("request", pending.optString("captchaRequest")));
             }));
         }
+        renderVkLoginHint(root, active);
         gap(root, 14);
         LinearLayout info = new LinearLayout(this);
         info.setOrientation(LinearLayout.VERTICAL);
@@ -692,6 +694,12 @@ public final class MainActivity extends Activity {
         }
         gap(root, 10);
         root.addView(action("Режим: " + modeLabel() + " →", false, v -> showModeChooser()));
+        if (hasQwdtt()) {
+            gap(root, 18);
+            TerminalUi.divider(root, palette.divider);
+            gap(root, 18);
+            renderVkAccount(root);
+        }
         gap(root, 16);
         root.addView(label("// Автоматически вернуть Авто", 13, TEXT, false));
         gap(root, 8);
@@ -712,6 +720,60 @@ public final class MainActivity extends Activity {
                 "\nПри открытии проверяем обновления не чаще раза в час.\nСкачивание из GitHub Releases.", 12, MUTED, false));
         gap(root, 12);
         root.addView(action("Проверить обновления →", false, v -> updateUi.manualCheck()));
+    }
+
+    private boolean hasQwdtt() {
+        for (Profile profile : store.profiles) if (Profile.QWDTT.equals(profile.type)) return true;
+        return false;
+    }
+
+    /** VK closed anonymous call joining: qWDTT needs the user's VK account. */
+    private void renderVkLoginHint(LinearLayout root, Profile active) {
+        String problem = VkAccount.problem(this);
+        Profile primary = store.primaryProfile();
+        boolean qwdttInUse = (active != null && Profile.QWDTT.equals(active.type)) ||
+                (primary != null && Profile.QWDTT.equals(primary.type));
+        if (problem.isEmpty() && (VkAccount.saved(this) || !qwdttInUse)) return;
+        gap(root, 12);
+        root.addView(label(problem.isEmpty() ? "qWDTT · VK закрыл анонимный вход в звонки.\nНужен вход в аккаунт VK." :
+                problem, 12, NEON, false));
+        gap(root, 8);
+        root.addView(action("Войти в VK →", false, v -> startActivity(new Intent(this, VkLoginActivity.class))));
+    }
+
+    private void renderVkAccount(LinearLayout root) {
+        boolean saved = VkAccount.saved(this);
+        root.addView(label("// Аккаунт VK для qWDTT", 13, TEXT, false));
+        gap(root, 7);
+        root.addView(label(saved ? "● ВХОД ВЫПОЛНЕН" : "■ ВХОД НЕ ВЫПОЛНЕН", 10, saved ? palette.online : MUTED, false));
+        gap(root, 7);
+        root.addView(label("VK закрыл анонимный вход в звонки (02.12.2026).\n" +
+                "qWDTT получает доступ к звонкам через ваш аккаунт VK.\n" +
+                "Сессия VK хранится зашифрованной только на телефоне.\n" +
+                "Без входа qWDTT пробует анонимный вход — вдруг VK его вернёт.", 12, MUTED, false));
+        String problem = VkAccount.problem(this);
+        if (!problem.isEmpty()) { gap(root, 7); root.addView(label(problem, 12, NEON, false)); }
+        gap(root, 12);
+        root.addView(action(saved ? "Войти заново →" : "Войти в VK →", false,
+                v -> startActivity(new Intent(this, VkLoginActivity.class))));
+        if (saved) {
+            gap(root, 8);
+            root.addView(action("Выйти из VK", false, v -> confirmVkLogout()));
+        }
+    }
+
+    private void confirmVkLogout() {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Выйти из VK?")
+                .setMessage("qWDTT не сможет подключаться, пока VK не вернёт анонимный вход.")
+                .setPositiveButton("Выйти", (d, w) -> {
+                    VkAccount.forget(this);
+                    android.webkit.CookieManager.getInstance().removeAllCookies(null);
+                    android.webkit.WebStorage.getInstance().deleteAllData();
+                    render();
+                })
+                .setNegativeButton("Отмена", null).show();
+        TerminalUi.styleDialog(dialog, palette);
+        profileDialog = dialog;
     }
 
     private void renderTerminalProfiles(LinearLayout root) {

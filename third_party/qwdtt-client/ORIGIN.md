@@ -31,5 +31,16 @@ TLS through Xray's authenticated probe inbound and its qWDTT SOCKS outbound, and
 require a present Android VPN network; this
 does not replace device tests of the complete Android TUN path and app policies.
 
-No account-login implementation is imported. The normal path is anonymous VKCalls,
-with a user-operated VK CAPTCHA WebView for legacy fallback when required.
+VK account mode (VK closed anonymous call joining on 02.12.2026):
+- Go: from upstream commit a90977c78c826a27ef3627632f5eb761f82a7fc3 (qWDTT 1.4.6):
+  vk_anon_disabled.go and its test (VK_ANON_DISABLED| on error_code 960/9005),
+  -account-per-hash and accountWorkerPlan in group.go/main.go, account_workers_test.go.
+- Android: app/src/main/java/app/autoturn/vpn/VkAccount.java ports the API join of
+  upstream VkApiJoin.kt and the web_token request of VkCallLiveness.kt (commit
+  56a8e5b8f42264205bbb8d163aa67bdf3107d353); VkLoginActivity.java follows the login
+  flow of VkAuthWebViewManager.kt. These files are GPL-3.0.
+- AutoTurn gives TURN credentials to the client only through stdin (TURN_CREDS|), never
+  through -vk-creds-file. VK session cookies are stored encrypted with the app's
+  Android Keystore key; cookies, tokens and credentials are never logged.
+Without a VK session the client tries anonymous VKCalls, with a user-operated VK
+CAPTCHA WebView for legacy fallback when required.

@@ -167,7 +167,8 @@ public final class XrayVpnService extends VpnService {
             try { if (!currentRequest(id, commandGeneration)) return; }
             catch (Exception ignored) { return; }
             Log.e(TAG, "Could not start " + protocolName + " tunnel: " + e.getClass().getSimpleName());
-            StatusStore.set(this, StatusStore.ERROR, protocolName + " не подключился. Проверьте профиль и сеть.");
+            StatusStore.set(this, StatusStore.ERROR, e instanceof VkAccount.AuthException ? e.getMessage() :
+                    protocolName + " не подключился. Проверьте профиль и сеть.");
             startService(new Intent(this, AutomationService.class)
                     .setAction(AutomationService.ACTION_TUNNEL_FAILED)
                     .putExtra(EXTRA_PROFILE_ID, id).putExtra(EXTRA_ATTEMPT_ID, attemptId));
