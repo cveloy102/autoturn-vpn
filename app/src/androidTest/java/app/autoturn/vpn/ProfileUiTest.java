@@ -148,7 +148,13 @@ public final class ProfileUiTest extends InstrumentationTestCase {
             call("importText",new Class<?>[]{String.class,String.class},"broken","not a profile");
             clickDialog("Понятно");
             assertTrue(java.util.Arrays.equals(beforeInvalid,Files.readAllBytes(file.toPath())));
-            previousClipboard=clipboard.getPrimaryClip(); clipboardChanged=true;
+            previousClipboard=clipboard.getPrimaryClip();
+            // Replacing a URI clip may permanently revoke the grant needed to put it back.
+            if (previousClipboard != null) for (int i=0; i<previousClipboard.getItemCount(); i++) {
+                android.content.ClipData.Item item=previousClipboard.getItemAt(i);
+                assertTrue("Use a plain text clipboard for the paste test", item.getUri()==null && item.getIntent()==null);
+            }
+            clipboardChanged=true;
             clipboard.setPrimaryClip(android.content.ClipData.newPlainText("QA","vless://12345678-1234-1234-1234-123456789abc@example.invalid:443?security=reality&type=tcp#ClipboardFixture"));
             call("importClipboard",new Class<?>[]{});
             saved=new SecureStore(context);

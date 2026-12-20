@@ -501,15 +501,15 @@ public final class DeviceReliabilityTest extends RoutingProbeTestCase {
         try {
             shell("cmd statusbar expand-settings"); Thread.sleep(800);
             for (int cycle = 1; cycle <= 3; cycle++) {
-                shell("cmd statusbar click-tile app.autoturn.vpn/.VpnTileService");
+                clickVpnTile();
                 waitState(StatusStore.ON, 45000); waitTile(2);
                 shell("cmd statusbar collapse"); shell("cmd statusbar expand-settings"); waitTile(2);
-                shell("cmd statusbar click-tile app.autoturn.vpn/.VpnTileService");
+                clickVpnTile();
                 waitState(StatusStore.OFF, 5000); waitTile(1);
                 report("PASS real tile cycle " + cycle + ": ON/OFF, SystemUI highlight, reopen");
             }
             for (int i = 0; i < 20; i++) {
-                shell("cmd statusbar click-tile app.autoturn.vpn/.VpnTileService");
+                clickVpnTile();
                 Thread.sleep(70);
             }
             waitState(StatusStore.OFF, 7000);

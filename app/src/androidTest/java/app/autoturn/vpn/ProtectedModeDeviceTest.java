@@ -583,10 +583,10 @@ public final class ProtectedModeDeviceTest extends RoutingProbeTestCase {
         new SecureStore(context).setControlMode(SecureStore.MANUAL_OFF); refresh(); waitState(StatusStore.BLOCKED, 15000);
         try {
             shell("cmd statusbar expand-settings"); Thread.sleep(600);
-            shell("cmd statusbar click-tile app.autoturn.vpn/.VpnTileService"); waitState(StatusStore.ON, 45000);
-            shell("cmd statusbar click-tile app.autoturn.vpn/.VpnTileService"); waitState(StatusStore.BLOCKED, 15000);
+            clickVpnTile(); waitState(StatusStore.ON, 45000);
+            clickVpnTile(); waitState(StatusStore.BLOCKED, 15000);
             for (int i = 0; i < 6; i++) {
-                shell("cmd statusbar click-tile app.autoturn.vpn/.VpnTileService"); Thread.sleep(100);
+                clickVpnTile(); Thread.sleep(100);
             }
             waitState(StatusStore.BLOCKED, 15000); Thread.sleep(1500);
             assertEquals(SecureStore.MANUAL_OFF, new SecureStore(context).manualMode);
@@ -609,7 +609,12 @@ public final class ProtectedModeDeviceTest extends RoutingProbeTestCase {
             for (int cycle = 1; cycle <= 2; cycle++) {
                 stopForRestore();
                 SecureStore store = new SecureStore(context);
-                store.profiles.clear(); store.profiles.add(profile); store.activeId = profile.id; store.primaryId = profile.id;
+                // This opt-in audit exercises each tunnel alone, including normally disabled backups.
+                // Like testInstalledProfiles, only enable the copy in the temporary fixture.
+                store.profiles.clear();
+                store.profiles.add(new Profile(profile.id, profile.name, profile.type, profile.config,
+                        profile.lastResort, true));
+                store.activeId = profile.id; store.primaryId = profile.id;
                 store.homeSsids.clear(); store.autoReturnHours = 0; store.appMode = AppPolicy.ONLY;
                 store.onlyPackages.clear(); store.onlyPackages.add(probePackage());
                 store.selectedPackages.clear(); store.selectedPackages.addAll(store.onlyPackages);
