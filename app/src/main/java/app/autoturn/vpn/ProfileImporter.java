@@ -13,6 +13,17 @@ import java.util.Locale;
 final class ProfileImporter {
     private ProfileImporter() {}
 
+    static Profile parseQr(String input) throws Exception {
+        String text = input.trim();
+        // One QR imports one profile. Never open URLs or interpret a list as a single link.
+        if (text.startsWith("{")) {
+            if (new JSONObject(text).has(BUNDLE_KEY)) throw new IllegalArgumentException();
+        } else if (!text.startsWith("[") && !text.startsWith("#") && !text.startsWith(";")) {
+            if (text.contains("\n") || text.contains("\r")) throw new IllegalArgumentException();
+        }
+        return parse("", text);
+    }
+
     static Profile parse(String nameHint, String input) throws Exception {
         String value = input.trim();
         if (value.length() > 1024 * 1024) throw new IllegalArgumentException("Файл слишком большой");
