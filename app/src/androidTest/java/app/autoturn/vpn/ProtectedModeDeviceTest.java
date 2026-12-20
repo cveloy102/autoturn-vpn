@@ -590,7 +590,12 @@ public final class ProtectedModeDeviceTest extends RoutingProbeTestCase {
             }
             waitState(StatusStore.BLOCKED, 15000); Thread.sleep(1500);
             assertEquals(SecureStore.MANUAL_OFF, new SecureStore(context).manualMode);
-            report("PASS protected real tile ON/OFF and six rapid clicks retain final OFF");
+            report("PASS protected real tile ON/OFF and six clicks retain final OFF");
+            rapidToggleCommands(6, 100);
+            waitState(StatusStore.BLOCKED, 15000); Thread.sleep(1500);
+            assertEquals(SecureStore.MANUAL_OFF, new SecureStore(context).manualMode);
+            assertEquals(StatusStore.BLOCKED, StatusStore.state(context));
+            report("PASS six protected toggle commands with 100 ms pauses");
         } finally { shell("cmd statusbar collapse"); }
         store = new SecureStore(context); store.protectedMode = false; store.save("protectedMode"); refresh();
         waitState(StatusStore.OFF, 15000);

@@ -503,7 +503,7 @@ public final class DeviceReliabilityTest extends RoutingProbeTestCase {
             for (int cycle = 1; cycle <= 3; cycle++) {
                 clickVpnTile();
                 waitState(StatusStore.ON, 45000); waitTile(2);
-                shell("cmd statusbar collapse"); shell("cmd statusbar expand-settings"); waitTile(2);
+                reopenQuickSettings(); waitTile(2);
                 clickVpnTile();
                 waitState(StatusStore.OFF, 5000); waitTile(1);
                 report("PASS real tile cycle " + cycle + ": ON/OFF, SystemUI highlight, reopen");
@@ -518,7 +518,14 @@ public final class DeviceReliabilityTest extends RoutingProbeTestCase {
                     new SecureStore(context).manualMode);
             assertEquals(StatusStore.OFF, StatusStore.state(context));
             waitTile(1);
-            report("PASS 20 rapid real tile clicks: last command retained, no delayed resurrection");
+            report("PASS 20 real tile clicks: last command retained, no delayed resurrection");
+            rapidToggleCommands(20, 70);
+            waitState(StatusStore.OFF, 7000);
+            Thread.sleep(2000);
+            assertEquals(SecureStore.MANUAL_OFF, new SecureStore(context).manualMode);
+            assertEquals(StatusStore.OFF, StatusStore.state(context));
+            waitTile(1);
+            report("PASS 20 direct toggle commands with 70 ms pauses");
         } finally { shell("cmd statusbar collapse"); }
     }
 
