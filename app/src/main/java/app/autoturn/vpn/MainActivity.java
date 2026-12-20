@@ -57,6 +57,7 @@ public final class MainActivity extends Activity {
     private static final int REQUEST_LOCATION = 12;
     private static final int REQUEST_EXPORT = 16;
     private static final int REQUEST_NOTIFICATIONS = 17;
+    private static final int REQUEST_QR = 18;
     private int BG;
     private int CARD;
     private int NEON;
@@ -796,6 +797,9 @@ public final class MainActivity extends Activity {
         gap(root, 10);
         root.addView(action("Вставить ссылку →", false, v -> importClipboard()));
         gap(root, 10);
+        root.addView(action("Сканировать QR-код", false, v -> startActivityForResult(
+                new Intent(this, QrScannerActivity.class).putExtra("theme", store.theme), REQUEST_QR)));
+        gap(root, 10);
         Button export = action("Экспорт профилей →", false, v -> exportProfiles());
         export.setEnabled(!store.profiles.isEmpty());
         export.setAlpha(export.isEnabled() ? 1f : .5f);
@@ -969,15 +973,11 @@ public final class MainActivity extends Activity {
         notesTitle.setLetterSpacing(-.035f);
         content.addView(notesTitle);
         gap(content, 17);
-        TextView changes = label("qWDTT снова подключается. VK закрыл анонимный вход в звонки, " +
-                "поэтому теперь нужен ваш аккаунт VK.\n\n" +
-                "Если у вас есть профиль qWDTT, откройте «Настройки» → «Аккаунт VK для qWDTT» " +
-                "и войдите в VK. Пароль вводится на странице VK, AutoTurn хранит только сессию " +
-                "в зашифрованном виде на телефоне.\n\n" +
-                "Если войти забыли, AutoTurn напомнит уведомлением и кнопкой на главном экране.\n\n" +
-                "После обновления или смены Wi-Fi на мобильную сеть qWDTT теперь переподключается " +
-                "за несколько секунд, а не через несколько минут. В профиле может быть до 10 ссылок " +
-                "на звонки: чем больше ссылок, тем больше каналов.", 14, MUTED, false);
+        TextView changes = label("Профиль можно добавить по QR-коду.\n\n" +
+                "Откройте «Профили» → «Сканировать QR-код». Наведите камеру на код " +
+                "или выберите скриншот из галереи.\n\n" +
+                "Распознавание работает на телефоне. Для скриншота доступ к камере не нужен.",
+                14, MUTED, false);
         changes.setLineSpacing(dp(2), 1f);
         ScrollView changesScroll=new ScrollView(this);
         changesScroll.addView(changes);
@@ -1573,6 +1573,37 @@ public final class MainActivity extends Activity {
     }
 
     /** Returns true when the content was read and saved (or was already saved). */
+    private void importQr(String content) {
+        Profile profile;
+        try {
+            profile = ProfileImporter.parseQr(content);
+        } catch (Exception e) {
+            // Never quote the scanned text or parser exceptions: they may contain credentials.
+            error("В QR-коде нет поддерживаемого профиля AutoTurn.");
+            return;
+        }
+        if (Profile.QWDTT.equals(profile.type) && !qwdttSupported()) {
+            error("qWDTT работает только на 64-битных телефонах (arm64)");
+            return;
+        }
+        java.util.List<Profile> incoming = java.util.Collections.singletonList(profile);
+        try {
+            store = new SecureStore(this);
+            if (ProfileImporter.withoutDuplicates(store.profiles, incoming).isEmpty()) {
+                error("Этот профиль уже добавлен.");
+                return;
+            }
+            store.addAll(incoming);
+        } catch (Exception e) {
+            error("Не удалось сохранить профиль.");
+            return;
+        }
+        refreshAutomation();
+        render();
+        android.widget.Toast.makeText(this, "Профиль добавлен", android.widget.Toast.LENGTH_SHORT).show();
+        warnInsecure(incoming);
+    }
+
     private boolean importText(String name, String content) {
         try {
             java.util.List<Profile> bundle = ProfileImporter.parseBundle(content);
@@ -1624,6 +1655,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_QR && resultCode == RESULT_OK && data != null)
+            importQr(data.getStringExtra(QrScannerActivity.RESULT_TEXT));
         if (requestCode == REQUEST_PROTECTION && resultCode == RESULT_OK) setProtectedMode(true);
         if (requestCode == REQUEST_VPN && resultCode == RESULT_OK) enableAutomation();
         if (requestCode == REQUEST_VPN_MANUAL && resultCode == RESULT_OK)
